@@ -1,0 +1,1 @@
+{"format":"clementina-sound","version":1,"id":"sound:tick","name":"Tick","attack":0,"decay":0,"sustain":15,"release":1,"pan":0,"frames":[{"freq":42192,"volume":130,"pulse":48,"wave":1,"gate":true},{"freq":42192,"volume":70,"pulse":48,"wave":1,"gate":true}]}

@@ -1,0 +1,104 @@
+format: clementina-project
+version: 1
+name: KESTREL
+target:
+  machine: clementina-6502
+assets:
+  palettes:
+PALETTES
+  paletteConfigs:
+    - assets/palette-configs/main.palette-config.json
+  tilesets:
+    - assets/tilesets/sprites.tileset.json
+    - assets/tilesets/ui.tileset.json
+    - assets/tilesets/space.tileset.json
+  backgrounds:
+    - assets/backgrounds/title.background.json
+    - assets/backgrounds/space.background.json
+  overlays: []
+  shapes: []
+  animations: []
+  instruments:
+INSTRUMENTS
+  songs:
+    - assets/songs/title.song.json
+    - assets/songs/start.song.json
+    - assets/songs/patrol.song.json
+    - assets/songs/bonus.song.json
+    - assets/songs/tally.song.json
+    - assets/songs/snared.song.json
+    - assets/songs/rescue.song.json
+    - assets/songs/gameover.song.json
+  sounds:
+    - assets/sounds/fire.sound.json
+    - assets/sounds/hit.sound.json
+    - assets/sounds/pop.sound.json
+    - assets/sounds/burst.sound.json
+    - assets/sounds/crash.sound.json
+    - assets/sounds/beam.sound.json
+    - assets/sounds/dive.sound.json
+    - assets/sounds/life.sound.json
+    - assets/sounds/pause.sound.json
+    - assets/sounds/select.sound.json
+    - assets/sounds/tick.sound.json
+build:
+  outputDirectory: build
+  assembly:
+    sources:
+      - src/main.s
+    linkerConfig: link.cfg
+    outputName: kestrel
+    loadAddress: $1800
+    entrySymbol: game_start
+    includeDirectories:
+      - src
+DEFINES  assets:
+    folder: ASSETS
+    slots:
+      - {name: title, mia: $14000, size: $800}
+      - {name: space, mia: $14800, size: $800}
+      - {name: m_title, mia: $15000, size: $1800}
+      - {name: m_start, mia: $16800, size: $1800}
+      - {name: m_patrol, mia: $18000, size: $1800}
+      - {name: m_bonus, mia: $19800, size: $1800}
+      - {name: m_tally, mia: $1B000, size: $1800}
+      - {name: m_snared, mia: $1C800, size: $1800}
+      - {name: m_rescue, mia: $1E000, size: $1800}
+      - {name: m_gameover, mia: $1F800, size: $1800}
+      - {name: x_fire, mia: $21000, size: $400}
+      - {name: x_hit, mia: $21400, size: $400}
+      - {name: x_pop, mia: $21800, size: $400}
+      - {name: x_burst, mia: $21C00, size: $400}
+      - {name: x_crash, mia: $22000, size: $400}
+      - {name: x_beam, mia: $22400, size: $400}
+      - {name: x_dive, mia: $22800, size: $400}
+      - {name: x_life, mia: $22C00, size: $400}
+      - {name: x_pause, mia: $23000, size: $400}
+      - {name: x_select, mia: $23400, size: $400}
+      - {name: x_tick, mia: $23800, size: $400}
+    include:
+      - {kind: paletteConfig, id: palette-config:main, slot: palettes}
+      - {kind: tileset, id: tileset:sprites, slot: chr2}
+      - {kind: tileset, id: tileset:ui, slot: chr3}
+      - {kind: tileset, id: tileset:space, slot: chr4}
+      - {kind: background, id: background:title, slot: title}
+      - {kind: background, id: background:space, slot: space}
+      - {kind: song, id: song:title, slot: m_title}
+      - {kind: song, id: song:start, slot: m_start}
+      - {kind: song, id: song:patrol, slot: m_patrol}
+      - {kind: song, id: song:bonus, slot: m_bonus}
+      - {kind: song, id: song:tally, slot: m_tally}
+      - {kind: song, id: song:snared, slot: m_snared}
+      - {kind: song, id: song:rescue, slot: m_rescue}
+      - {kind: song, id: song:gameover, slot: m_gameover}
+      - {kind: sound, id: sound:fire, slot: x_fire}
+      - {kind: sound, id: sound:hit, slot: x_hit}
+      - {kind: sound, id: sound:pop, slot: x_pop}
+      - {kind: sound, id: sound:burst, slot: x_burst}
+      - {kind: sound, id: sound:crash, slot: x_crash}
+      - {kind: sound, id: sound:beam, slot: x_beam}
+      - {kind: sound, id: sound:dive, slot: x_dive}
+      - {kind: sound, id: sound:life, slot: x_life}
+      - {kind: sound, id: sound:pause, slot: x_pause}
+      - {kind: sound, id: sound:select, slot: x_select}
+      - {kind: sound, id: sound:tick, slot: x_tick}
