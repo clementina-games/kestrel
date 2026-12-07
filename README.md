@@ -84,3 +84,7 @@ own script, so run the script after changing it, then `clementina build`.
 
 All names, characters, art, music and attack paths are original to this
 project.
+
+## License
+
+GPLv3. See [LICENSE](LICENSE).

@@ -58,42 +58,45 @@ def pc_of(s):
 
 
 # ---------------------------------------------------------------------------
-# Instruments. wave: 0 sine, 1 pulse, 2 saw, 3 triangle, 4 noise.
+# Instruments. wave: WAVEFORM bits, combinable.
 # Rates (MIA): attack 0 = 2 ms, 1 = 8, 2 = 16, 3 = 24, 4 = 38 ... ms;
 # decay/release 1 = 24 ms, 2 = 48, 3 = 72, 4 = 114, 5 = 168, 6 = 204,
 # 7 = 240, 8 = 300 ms. Sustain is a level 0..15.
 # ---------------------------------------------------------------------------
+# WAVEFORM bits.
+SINE, TRI, SAW, PULSE, NOISE = 0x08, 0x10, 0x20, 0x40, 0x80
+
 INSTR = {
     # leads: brass for the fanfares, softer ones under gameplay
-    "brass":  dict(wave=1, pulse=100, attack=1, decay=5, sustain=10, release=3, volume=160),
-    "horn":   dict(wave=1, pulse=116, attack=1, decay=5, sustain=8, release=3, volume=118),
-    "reed":   dict(wave=1, pulse=44, attack=1, decay=5, sustain=9, release=3, volume=100),
-    "flute":  dict(wave=3, pulse=128, attack=2, decay=6, sustain=10, release=5, volume=215),
-    "grit":   dict(wave=2, pulse=128, attack=0, decay=5, sustain=8, release=3, volume=92),
+    "brass":  dict(wave=PULSE, pulse=100, attack=1, decay=5, sustain=10, release=3, volume=160),
+    "horn":   dict(wave=PULSE, pulse=116, attack=1, decay=5, sustain=8, release=3, volume=118),
+    "reed":   dict(wave=PULSE, pulse=44, attack=1, decay=5, sustain=9, release=3, volume=100),
+    "flute":  dict(wave=TRI, pulse=128, attack=2, decay=6, sustain=10, release=5, volume=215),
+    "grit":   dict(wave=SAW, pulse=128, attack=0, decay=5, sustain=8, release=3, volume=92),
     # harmony
-    "pluck":  dict(wave=1, pulse=64, attack=0, decay=3, sustain=0, release=2, volume=105),
-    "arp":    dict(wave=1, pulse=48, attack=0, decay=3, sustain=4, release=2, volume=82),
-    "clank":  dict(wave=1, pulse=24, attack=0, decay=2, sustain=2, release=1, volume=100),
-    "bell":   dict(wave=0, pulse=128, attack=0, decay=6, sustain=2, release=5, volume=150),
-    "pad":    dict(wave=3, pulse=128, attack=6, decay=8, sustain=10, release=7, volume=150),
+    "pluck":  dict(wave=PULSE, pulse=64, attack=0, decay=3, sustain=0, release=2, volume=105),
+    "arp":    dict(wave=PULSE, pulse=48, attack=0, decay=3, sustain=4, release=2, volume=82),
+    "clank":  dict(wave=PULSE, pulse=24, attack=0, decay=2, sustain=2, release=1, volume=100),
+    "bell":   dict(wave=SINE, pulse=128, attack=0, decay=6, sustain=2, release=5, volume=150),
+    "pad":    dict(wave=TRI, pulse=128, attack=6, decay=8, sustain=10, release=7, volume=150),
     # bass
-    "bass":   dict(wave=3, pulse=128, attack=0, decay=4, sustain=10, release=2, volume=240),
-    "bassp":  dict(wave=3, pulse=128, attack=0, decay=3, sustain=5, release=2, volume=245),
-    "bsaw":   dict(wave=2, pulse=128, attack=0, decay=3, sustain=7, release=2, volume=118),
+    "bass":   dict(wave=TRI, pulse=128, attack=0, decay=4, sustain=10, release=2, volume=240),
+    "bassp":  dict(wave=TRI, pulse=128, attack=0, decay=3, sustain=5, release=2, volume=245),
+    "bsaw":   dict(wave=SAW, pulse=128, attack=0, decay=3, sustain=7, release=2, volume=118),
     # percussion (voice 3). Snare, ghost and hats share one envelope, so
     # moving between them costs a volume byte; the kick's wave and envelope
     # differ, so each kick and the hit after it re-send the voice settings,
     # and after a sound effect has used voice 3 the kit is whole again by
     # the next kick.
-    "kick":   dict(wave=3, pulse=128, attack=0, decay=3, sustain=0, release=1, volume=255),
-    "snare":  dict(wave=4, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=125),
-    "ghost":  dict(wave=4, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=72),
-    "hat":    dict(wave=4, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=50),
-    "ohat":   dict(wave=4, pulse=128, attack=0, decay=4, sustain=0, release=3, volume=50),
+    "kick":   dict(wave=TRI, pulse=128, attack=0, decay=3, sustain=0, release=1, volume=255),
+    "snare":  dict(wave=NOISE, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=125),
+    "ghost":  dict(wave=NOISE, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=72),
+    "hat":    dict(wave=NOISE, pulse=128, attack=0, decay=2, sustain=0, release=2, volume=50),
+    "ohat":   dict(wave=NOISE, pulse=128, attack=0, decay=4, sustain=0, release=3, volume=50),
 }
 for name, v in INSTR.items():
     write("assets/instruments/%s.instrument.json" % name,
-          dict(format="clementina-instrument", version=1, id="instrument:" + name,
+          dict(format="clementina-instrument", version=2, id="instrument:" + name,
                name=name.capitalize(), **v))
 
 RELEASE_MS = [6, 24, 48, 72, 114, 168, 204, 240, 300, 750, 1500, 2400, 3000, 9000, 15000, 24000]
@@ -254,7 +257,7 @@ def bassline(voice, chords, pattern, instr, low=28):
 # Drum kit: char -> (instrument, pitch).
 KIT = {
     "k": ("kick", 31), "t": ("kick", 43), "T": ("kick", 36),
-    "s": ("snare", 88), "g": ("ghost", 86), "h": ("hat", 95), "x": ("hat", 82), "o": ("ohat", 95),
+    "s": ("snare", 40), "g": ("ghost", 38), "h": ("hat", 47), "x": ("hat", 34), "o": ("ohat", 47),
 }
 
 
@@ -560,8 +563,10 @@ def hz(f):
     return min(65535, max(1, int(round(f * 16))))
 
 
-def fr(f, vol=160, wave=1, pulse=128, gate=True):
-    return {"freq": hz(f), "volume": max(0, min(255, int(vol))), "pulse": pulse, "wave": wave, "gate": gate}
+def fr(f, vol=160, wave=PULSE, pulse=128, gate=True):
+    # Noise takes 16 new values a cycle; its f is how many it takes a second.
+    freq = round(hz(f) / 16) if wave & NOISE else hz(f)
+    return {"freq": freq, "volume": max(0, min(255, int(vol))), "pulse": pulse, "wave": wave, "gate": gate}
 
 
 def note_hz(name):
@@ -572,12 +577,12 @@ def note_hz(name):
 
 def fire():
     # a short laser chirp: narrow pulse sweeping down, 6 frames
-    return [fr(f, v, 1, 28) for f, v in ((2600, 150), (2000, 140), (1500, 120), (1150, 95), (880, 70), (700, 40))]
+    return [fr(f, v, PULSE, 28) for f, v in ((2600, 150), (2000, 140), (1500, 120), (1150, 95), (880, 70), (700, 40))]
 
 
 def hit():
     # a metallic clink: two inharmonic partials, alternating, fading
-    return [fr(1870 if i % 2 == 0 else 2810, 190 * (0.78 ** i), 1, 14) for i in range(11)]
+    return [fr(1870 if i % 2 == 0 else 2810, 190 * (0.78 ** i), PULSE, 14) for i in range(11)]
 
 
 def pop():
@@ -585,21 +590,21 @@ def pop():
     out = []
     for i in range(16):
         if i in (3, 7, 11):
-            out.append(fr(4200 - 600 * (i // 4), 120 - 6 * i, 1, 12))
+            out.append(fr(4200 - 600 * (i // 4), 120 - 6 * i, PULSE, 12))
         else:
-            out.append(fr(max(700, 6000 * 0.86 ** i), 210 * (1 - i / 16.0) + 10, 4))
+            out.append(fr(max(700, 6000 * 0.86 ** i), 210 * (1 - i / 16.0) + 10, NOISE))
     return out
 
 
 def burst():
     # a warden bursting: a crack, a falling noise roar, low thumps
-    out = [fr(5200, 230, 4), fr(3800, 230, 4)]
+    out = [fr(5200, 230, NOISE), fr(3800, 230, NOISE)]
     for i in range(30):
         t = i / 30.0
         if i % 7 == 3:
-            out.append(fr(70, 220 * (1 - t) + 10, 3))
+            out.append(fr(70, 220 * (1 - t) + 10, TRI))
         else:
-            out.append(fr(max(160, 3000 * 0.9 ** i), 230 * (1 - t) ** 1.3 + 6, 4))
+            out.append(fr(max(160, 3000 * 0.9 ** i), 230 * (1 - t) ** 1.3 + 6, NOISE))
     return out
 
 
@@ -610,11 +615,11 @@ def crash():
         t = i / 74.0
         vol = 255 * (1 - t) ** 1.15 + 4
         if i % 6 == 5 and i < 60:
-            out.append(fr(48 + 18 * (i % 12 == 5), vol, 3))
+            out.append(fr(48 + 18 * (i % 12 == 5), vol, TRI))
         elif i % 9 == 4 and i < 50:
-            out.append(fr(1400 - 18 * i, vol * 0.6, 1, 40))
+            out.append(fr(1400 - 18 * i, vol * 0.6, PULSE, 40))
         else:
-            out.append(fr(max(100, 3600 * 0.935 ** i), vol, 4))
+            out.append(fr(max(100, 3600 * 0.935 ** i), vol, NOISE))
     return out
 
 
@@ -624,15 +629,15 @@ def beam():
     for i in range(60):
         base = 220 + 60 * math.sin(i * 0.55)
         if i % 4 == 3:
-            out.append(fr(880 + 14 * i, 70, 1, 20 + (i * 7) % 90))
+            out.append(fr(880 + 14 * i, 70, PULSE, 20 + (i * 7) % 90))
         else:
-            out.append(fr(base, 150 - 40 * abs(math.sin(i * 0.25)), 2))
+            out.append(fr(base, 150 - 40 * abs(math.sin(i * 0.25)), SAW))
     return out
 
 
 def dive():
     # a craft peels off: a falling whistle
-    return [fr(2400 * 0.955 ** i * (1.0 + 0.02 * (i % 2)), 30 + 90 * min(1.0, i / 4.0) * (1 - i / 26.0), 0)
+    return [fr(2400 * 0.955 ** i * (1.0 + 0.02 * (i % 2)), 30 + 90 * min(1.0, i / 4.0) * (1 - i / 26.0), SINE)
             for i in range(24)]
 
 
@@ -640,9 +645,9 @@ def life():
     # an extra ship: a bright arpeggio up and a trill
     out = []
     for p in ["E5", "G#5", "B5", "E6", "G#6", "B6"]:
-        out += [fr(note_hz(p), 150, 1, 96)] * 4
+        out += [fr(note_hz(p), 150, PULSE, 96)] * 4
     for i in range(10):
-        out.append(fr(note_hz("E7" if i % 2 == 0 else "B6"), 150 - 11 * i, 1, 96))
+        out.append(fr(note_hz("E7" if i % 2 == 0 else "B6"), 150 - 11 * i, PULSE, 96))
     return out
 
 
@@ -655,16 +660,16 @@ SFX = {
     "beam": beam(),
     "dive": dive(),
     "life": life(),
-    "pause": [fr(note_hz("B5"), 140, 1, 64)] * 5 + [fr(note_hz("B5"), 0, 1, 64, False)] * 3
-             + [fr(note_hz("E6"), 140, 1, 64)] * 8,
-    "select": [fr(1319, 120, 1, 64)] * 3 + [fr(1976, 110, 1, 64)] * 3,
-    "tick": [fr(2637, 130, 1, 48), fr(2637, 70, 1, 48)],
+    "pause": [fr(note_hz("B5"), 140, PULSE, 64)] * 5 + [fr(note_hz("B5"), 0, PULSE, 64, False)] * 3
+             + [fr(note_hz("E6"), 140, PULSE, 64)] * 8,
+    "select": [fr(1319, 120, PULSE, 64)] * 3 + [fr(1976, 110, PULSE, 64)] * 3,
+    "tick": [fr(2637, 130, PULSE, 48), fr(2637, 70, PULSE, 48)],
 }
 
 SFX_NAMES = {}
 SFX_INFO = {}
 for name, frames in SFX.items():
-    snd = {"format": "clementina-sound", "version": 1, "id": "sound:" + name,
+    snd = {"format": "clementina-sound", "version": 2, "id": "sound:" + name,
            "name": SFX_NAMES.get(name, name.capitalize()),
            "attack": 0, "decay": 0, "sustain": 15, "release": 1, "pan": 0, "frames": frames}
     write("assets/sounds/%s.sound.json" % name, snd)

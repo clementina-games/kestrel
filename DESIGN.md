@@ -14,8 +14,8 @@ then owns the machine and loads everything else from the card's `ASSETS`
 folder with the Clementina library.
 
 Sister projects with the same architecture (read them for patterns, never
-copy their art or music): `../clementina-tank2` (BULWARK),
-`../clementina-bomber` (PETARDO).
+copy their art or music): `../clementina-bulwark` (BULWARK),
+`../clementina-petardo` (PETARDO).
 
 ## Story in one line
 

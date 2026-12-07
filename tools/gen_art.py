@@ -25,7 +25,7 @@ import sys
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SDK = os.environ.get("CLEMENTINA_SDK") or os.path.join(os.path.dirname(ROOT), "clementina-sdk")
+SDK = os.environ.get("CLEMENTINA_SDK") or os.path.join(os.path.dirname(os.path.dirname(ROOT)), "clementina-sdk")
 
 
 def write_json(path, obj):
